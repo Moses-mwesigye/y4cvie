@@ -1,0 +1,197 @@
+doctype html
+html(lang="en")
+  head
+    meta(charset="UTF-8")
+    title Manager Dashboard - Young4ChickS
+    meta(name="viewport", content="width=device-width, initial-scale=1")
+    // Bootstrap CSS
+    link(href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css", rel="stylesheet")
+    link(rel="stylesheet", href="/public/custReg.css")
+  body
+    // 🔵 Navbar
+    nav.navbar.navbar-expand-lg.navbar-dark.bg-primary
+      .container-fluid
+        a.navbar-brand(href="#") Young4ChickS - Manager
+        .d-flex
+          a.btn.btn-outline-light(href="/manager/login") Logout
+    // 📊 Dashboard
+    .container.dashboard-container
+      h2.my-4.text-center Manager Dashboard
+      .row.g-4
+        
+    
+    // Container
+    .container.mt-5
+      h2.text-success.fw-bold 🐥 Chick Stock & Orders
+
+      // Inventory Table (optional, can be added if you track chick stock)
+      //- h5.fw-semibold.text-secondary Current Chick Inventory (batches)
+      //- table.table.table-bordered.mb-5
+      //-   thead.table-light
+      //-     tr
+      //-       th Chick Type
+      //-       th Quantity in Stock
+      //-       th Action
+      //-   tbody#chickStockTable
+      //-     // Populate with chick stock if needed
+
+      // Orders Table
+      h5.fw-semibold.text-secondary.text-center.mb-3 📋 Recent Chick Orders
+      .table-responsive.d-flex.justify-content-center
+        table.table.table-bordered.table-hover.w-auto
+          thead.table-success
+            tr
+              th Type of Farmer
+              th Chick Type
+              th Category
+              th Number of Chicks
+              th Age (days)
+              th Date Added
+              th Status
+              th Action
+          tbody
+            if chickRequests && chickRequests.length
+              each order in chickRequests
+                tr
+                  td= order.FarmerType
+                  td= order.chickType
+                  td= order.chickCategory
+                  td= order.numChicks
+                  td= order.chickAge
+                  td= order.dateAdded ? order.dateAdded.toLocaleDateString ? order.dateAdded.toLocaleDateString() : order.dateAdded : ''
+                  td= order.status || 'Pending'
+                  td.d-flex.gap-2
+                    // Update Status Dropdown
+                    form(action="/update-chick-order-status/" + order._id, method="POST", style="display:inline-block;")
+                      select.form-select.form-select-sm(name="status", onchange="this.form.submit()")
+                        option(value="Pending", selected=order.status==='Pending') Pending
+                        option(value="Approved", selected=order.status==='Approved') Approved
+                        option(value="Cancelled", selected=order.status==='Cancelled') Cancelled
+                    // Update Button (redirects to update form page)
+                    form(action="/edit-chick-order/" + order._id, method="GET", style="display:inline-block;")
+                      button.btn.btn-warning.btn-sm(type="submit") Update
+                    // Delete Button
+                    button.btn.btn-danger.btn-sm(type="button", onclick="deleteChickOrder(this, '" + order._id + "')") Delete
+            else
+              tr
+                td(colspan="10") No chick orders found.
+          tfoot
+            tr
+              td(colspan="10")
+                label.fw-semibold.me-2 🔍 Filter by Status:
+                select#statusFilter.form-select.d-inline.w-auto(onchange="applyFilter()")
+                  option(value="All") All
+                  option(value="Pending") Pending
+                  option(value="Approved") Approved
+                  option(value="Cancelled") Cancelled
+
+      // Separator between tables
+      .row.my-4
+        .col-12
+          hr
+
+      // Feed Stock and Orders
+      h5.fw-semibold.text-secondary.text-center.mb-3 📋 Recent Feed Orders
+      .table-responsive.d-flex.justify-content-center
+        table.table.table-bordered.table-hover.w-auto
+          thead.table-success
+            tr
+              th Farmer Name
+              th Phone
+              th Feed Type
+              th Quantity
+              th Unit Cost
+              th Total Cost
+              th Payment Method
+              th Request Date
+              th Status
+              th Action
+          tbody
+            if feedRequests && feedRequests.length
+              each order in feedRequests
+                tr
+                  td= order.farmerName
+                  td= order.farmerPhone
+                  td= order.feedType
+                  td= order.quantity
+                  td= order.unitCost
+                  td= order.totalCost
+                  td= order.paymentMethod
+                  td= order.requestDate ? order.requestDate.toLocaleDateString ? order.requestDate.toLocaleDateString() : order.requestDate : ''
+                  td= order.status || 'Pending'
+                  td.d-flex.gap-2
+                    // Update Status Dropdown
+                    form(action="/update-order-status/" + order._id, method="POST", style="display:inline-block;")
+                      select.form-select.form-select-sm(name="status", onchange="this.form.submit()")
+                        option(value="Pending", selected=order.status==='Pending') Pending
+                        option(value="Approved", selected=order.status==='Approved') Approved
+                        option(value="Cancelled", selected=order.status==='Cancelled') Cancelled
+                    // Update Button (redirects to edit form)
+                    form(action="/edit-feed-order/" + order._id, method="GET", style="display:inline-block;")
+                      button.btn.btn-warning.btn-sm(type="submit") Update
+                    // Delete Button
+                    button.btn.btn-danger.btn-sm(type="button", onclick="deleteFeedOrder(this, '" + order._id + "')") Delete
+            else
+              tr
+                td(colspan="10") No feed orders found.
+          tfoot
+            tr
+              td(colspan="10")
+                label.fw-semibold.me-2 🔍 Filter by Status:
+                select#statusFilter.form-select.d-inline.w-auto(onchange="applyFilter()")
+                  option(value="All") All
+                  option(value="Pending") Pending
+                  option(value="Approved") Approved
+                  option(value="Cancelled") Cancelled
+
+    // Edit Feed Stock Modal
+    #editFeedModal.modal.fade(tabindex="-1", aria-labelledby="editFeedModalLabel", aria-hidden="true")
+      .modal-dialog
+        form.modal-content(onsubmit="submitStockUpdate(event)")
+          .modal-header
+            h5#editFeedModalLabel.modal-title Update Feed Stock
+            button.btn-close(type="button", data-bs-dismiss="modal")
+          .modal-body
+            input#editFeedId(type="hidden")
+            .mb-3
+              label.form-label Feed Type
+              input#editFeedType.form-control(type="text", readonly)
+            .mb-3
+              label.form-label New Quantity (bags)
+              input#editFeedQuantity.form-control(type="number", min="0", required)
+          .modal-footer
+            button.btn.btn-success(type="submit") Save Changes
+            button.btn.btn-secondary(type="button", data-bs-dismiss="modal") Cancel
+
+    script(src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js")
+    script(src="/feedstock.js")
+
+    script.
+      function deleteChickOrder(btn, orderId) {
+        if (!confirm('Are you sure you want to delete this order?')) return;
+        fetch('/delete-chick-order/' + orderId, { method: 'DELETE' })
+          .then(res => {
+            if (res.ok) {
+              // Remove row from table
+              let row = btn.closest('tr');
+              if (row) row.remove();
+            } else {
+              alert('Failed to delete order.');
+            }
+          })
+          .catch(() => alert('Error deleting order.'));
+      }
+
+      function deleteFeedOrder(btn, orderId) {
+        if (!confirm('Are you sure you want to delete this order?')) return;
+        fetch('/delete-feed-order/' + orderId, { method: 'DELETE' })
+          .then(res => {
+            if (res.ok) {
+              let row = btn.closest('tr');
+              if (row) row.remove();
+            } else {
+              alert('Failed to delete order.');
+            }
+          })
+          .catch(() => alert('Error deleting order.'));
+      }

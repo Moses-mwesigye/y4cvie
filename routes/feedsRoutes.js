@@ -16,6 +16,17 @@ router.post('/delete-feed-order/:id', async (req, res) => {
   }
 });
 
+// DELETE route for AJAX
+router.delete('/delete-feed-order/:id', async (req, res) => {
+  try {
+    await feedsModel.findByIdAndDelete(req.params.id);
+    res.status(200).json({ success: true });
+  } catch (err) {
+    console.error('Failed to delete feed order:', err.message);
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
 // Show edit feed order form
 router.get('/edit-feed-order/:id', async (req, res) => {
   try {

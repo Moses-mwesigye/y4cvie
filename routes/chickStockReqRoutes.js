@@ -13,6 +13,17 @@ router.post('/delete-chick-order/:id', async (req, res) => {
   }
 });
 
+// DELETE route for AJAX
+router.delete('/delete-chick-order/:id', async (req, res) => {
+  try {
+    await chicksRequest.findByIdAndDelete(req.params.id);
+    res.status(200).json({ success: true });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
 // Show edit chick order form
 router.get('/edit-chick-order/:id', async (req, res) => {
   try {
@@ -69,5 +80,20 @@ router.get('/chickorders', async (req, res) => {
 
 
 
+
+// ...existing code...
+
+// Manager dashboard: fetch both tables
+const feedsModel = require('../models/feedsModel');
+router.get('/manager', async (req, res) => {
+  try {
+    const chickRequests = await chicksRequest.find().lean();
+    const feedRequests = await feedsModel.find().lean();
+    res.render('managerdashboard', { chickRequests, feedRequests });
+  } catch (error) {
+    console.error(error);
+    res.status(500).send('Failed to load manager dashboard.');
+  }
+});
 
 module.exports = router;

@@ -3,11 +3,11 @@ html
   head
     title Signup
     link(rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" crossorigin="anonymous")
-  body
+  body(style="background-color: #d4f8e8;")
     .container.mt-5.d-flex.justify-content-center.align-items-center
       .card.shadow-lg(style="min-width: 350px; max-width: 400px;")
         .card-body
-          h1.mb-4.text-center Signup Form
+          h1.mb-2.text-center Farmer Signup Form
           form(action="/signup" method="POST")
             .mb-3
               label(for="username" class="form-label") Username:
@@ -23,3 +23,7 @@ html
               input(type="email" name="email" id="email" class="form-control" required)
             .d-grid
               button(type="submit" class="btn btn-primary btn-block") Sign Up
+
+          .mt-4.d-flex.flex-column.gap-2
+            a.btn.btn-outline-primary(href="/manager/login") Manager Login
+            a.btn.btn-outline-success(href="/login") Farmer Login
